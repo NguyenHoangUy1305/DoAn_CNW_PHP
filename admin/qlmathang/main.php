@@ -26,7 +26,7 @@ include("../inc/top.php");
     <div class="card-body p-3">
         <form method="get" action="index.php" class="row g-2 align-items-center">
             <input type="hidden" name="action" value="xem">
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <select class="form-select form-select-sm" name="thuonghieu_id" onchange="this.form.danhmuc_id.value='0'; this.form.submit()">
                     <option value="0">-- Tất cả hãng sản xuất --</option>
                     <?php foreach($dsthuonghieu as $th): ?>
@@ -36,7 +36,7 @@ include("../inc/top.php");
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <select class="form-select form-select-sm" name="danhmuc_id" onchange="this.form.submit()">
                     <option value="0">-- Tất cả danh mục <?php if(($loc_th ?? 0) > 0) echo "thuộc hãng"; ?> --</option>
                     <?php 
@@ -49,11 +49,24 @@ include("../inc/top.php");
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="col-md-4 text-end">
-                <span class="badge bg-light text-dark border px-3 py-2 rounded-pill me-2">
-                    Tổng: <?php echo count($mathang); ?> thiết bị
+            <div class="col-md-3">
+                <select class="form-select form-select-sm" name="sapxep" onchange="this.form.submit()">
+                    <?php if($_SESSION["nguoidung"]["loai"] == 1): ?>
+                        <option value="loinhuan_desc" <?php if(($sapxep ?? '') == 'loinhuan_desc') echo 'selected'; ?>>Lợi nhuận (%) cao nhất</option>
+                        <option value="tienlai_desc" <?php if(($sapxep ?? '') == 'tienlai_desc') echo 'selected'; ?>>Tiền lãi (VNĐ) cao nhất</option>
+                        <option value="loinhuan_asc" <?php if(($sapxep ?? '') == 'loinhuan_asc') echo 'selected'; ?>>Lợi nhuận (%) thấp nhất</option>
+                    <?php endif; ?>
+                    <option value="moinhat" <?php if(($sapxep ?? '') == 'moinhat') echo 'selected'; ?>>Mới nhập gần đây</option>
+                    <option value="giaban_desc" <?php if(($sapxep ?? '') == 'giaban_desc') echo 'selected'; ?>>Giá bán cao nhất</option>
+                    <option value="giaban_asc" <?php if(($sapxep ?? '') == 'giaban_asc') echo 'selected'; ?>>Giá bán thấp nhất</option>
+                    <option value="tonkho_asc" <?php if(($sapxep ?? '') == 'tonkho_asc') echo 'selected'; ?>>Tồn kho ít nhất</option>
+                </select>
+            </div>
+            <div class="col-md-3 text-end">
+                <span class="badge bg-light text-dark border px-2.5 py-2 rounded-pill me-1">
+                    Tổng: <?php echo count($mathang); ?> SP
                 </span>
-                <?php if(($loc_th ?? 0) > 0 || ($loc_dm ?? 0) > 0): ?>
+                <?php if(($loc_th ?? 0) > 0 || ($loc_dm ?? 0) > 0 || !empty($_GET["sapxep"])): ?>
                     <a href="index.php" class="btn btn-sm btn-light border rounded-pill">
                         <i class="align-middle me-1" data-feather="rotate-ccw"></i> Đặt lại
                     </a>
@@ -77,7 +90,16 @@ include("../inc/top.php");
                     <?php endif; ?>
                     <th scope="col" class="text-end text-primary">Giá bán</th>
                     <?php if($_SESSION["nguoidung"]["loai"] == 1): ?>
-                        <th scope="col" class="text-end text-success">Lợi nhuận (%)</th>
+                        <th scope="col" class="text-end text-success">
+                            <?php 
+                            $next_sort = (($sapxep ?? '') == 'loinhuan_desc') ? 'loinhuan_asc' : 'loinhuan_desc';
+                            $icon_sort = (($sapxep ?? '') == 'loinhuan_desc') ? 'trending-up' : ((($sapxep ?? '') == 'loinhuan_asc') ? 'trending-down' : 'filter');
+                            ?>
+                            <a href="index.php?thuonghieu_id=<?php echo $loc_th ?? 0; ?>&danhmuc_id=<?php echo $loc_dm ?? 0; ?>&sapxep=<?php echo $next_sort; ?>" class="text-success text-decoration-none d-inline-flex align-items-center gap-1 justify-content-end" title="Bấm để đảo chiều sắp xếp lợi nhuận">
+                                <span>Lợi nhuận (%)</span>
+                                <i class="align-middle" data-feather="<?php echo $icon_sort; ?>" style="width: 13px; height: 13px;"></i>
+                            </a>
+                        </th>
                     <?php endif; ?>
                     <th scope="col" class="text-center">Tồn kho</th>
                     <th scope="col" class="text-center" style="width: 70px;">Sửa</th>

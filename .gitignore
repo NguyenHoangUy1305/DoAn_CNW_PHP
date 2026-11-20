@@ -2,6 +2,9 @@
 /scratch/
 FolderHuongDan/
 cookie_u5.txt
+/images/cccd/
+/data/emails/
+/uistore.sql
 *.tmp
 .DS_Store
 Thumbs.db

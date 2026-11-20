@@ -32,6 +32,9 @@ switch($action){
         $loc_th = isset($_GET["thuonghieu_id"]) ? intval($_GET["thuonghieu_id"]) : 0;
         $loc_dm = isset($_GET["danhmuc_id"]) ? intval($_GET["danhmuc_id"]) : 0;
 
+        $is_admin = ($_SESSION["nguoidung"]["loai"] == 1);
+        $sapxep = $_GET["sapxep"] ?? ($is_admin ? "loinhuan_desc" : "moinhat");
+
         $mathang = $mh->laymathang();
         if($loc_th > 0){
             $mathang = array_filter($mathang, function($item) use ($loc_th){
@@ -43,6 +46,44 @@ switch($action){
                 return ($item["danhmuc_id"] == $loc_dm);
             });
         }
+
+        if($sapxep == "loinhuan_desc"){
+            usort($mathang, function($a, $b){
+                $marginA = ($a["giaban"] > 0) ? (($a["giaban"] - $a["giagoc"]) / $a["giaban"]) : 0;
+                $marginB = ($b["giaban"] > 0) ? (($b["giaban"] - $b["giagoc"]) / $b["giaban"]) : 0;
+                if(abs($marginA - $marginB) < 0.0001){
+                    $laiA = $a["giaban"] - $a["giagoc"];
+                    $laiB = $b["giaban"] - $b["giagoc"];
+                    return $laiB <=> $laiA;
+                }
+                return ($marginB > $marginA) ? 1 : -1;
+            });
+        } elseif($sapxep == "loinhuan_asc"){
+            usort($mathang, function($a, $b){
+                $marginA = ($a["giaban"] > 0) ? (($a["giaban"] - $a["giagoc"]) / $a["giaban"]) : 0;
+                $marginB = ($b["giaban"] > 0) ? (($b["giaban"] - $b["giagoc"]) / $b["giaban"]) : 0;
+                return ($marginA > $marginB) ? 1 : -1;
+            });
+        } elseif($sapxep == "tienlai_desc"){
+            usort($mathang, function($a, $b){
+                $laiA = $a["giaban"] - $a["giagoc"];
+                $laiB = $b["giaban"] - $b["giagoc"];
+                return $laiB <=> $laiA;
+            });
+        } elseif($sapxep == "giaban_desc"){
+            usort($mathang, function($a, $b){
+                return $b["giaban"] <=> $a["giaban"];
+            });
+        } elseif($sapxep == "giaban_asc"){
+            usort($mathang, function($a, $b){
+                return $a["giaban"] <=> $b["giaban"];
+            });
+        } elseif($sapxep == "tonkho_asc"){
+            usort($mathang, function($a, $b){
+                return $a["soluongton"] <=> $b["soluongton"];
+            });
+        }
+
         include("main.php");
         break;
 
