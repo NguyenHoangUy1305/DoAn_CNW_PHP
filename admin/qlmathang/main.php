@@ -79,7 +79,7 @@ include("../inc/top.php");
 <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
+            <thead class=1305"table-light">
                 <tr>
                     <th scope="col" style="width: 70px;" class="ps-4">Hình</th>
                     <th scope="col">Tên thiết bị & Thông số</th>
